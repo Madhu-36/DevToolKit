@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
-[![Python 3.7+](https://img.shields.io/badge/python-3.7+-blue.svg)](https://python.org)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://python.org)
 [![Tests](https://github.com/Madhu-36/DevToolKit/actions/workflows/tests.yml/badge.svg)](https://github.com/Madhu-36/DevToolKit/actions)
 
 ## ✨ Features
@@ -24,17 +24,17 @@
 | 🎲 **UUID Generator** | `uuid` | Generate v4 UUIDs |
 | 📊 **JSON Formatter** | `json` | Pretty-print and validate JSON |
 
-### Bonus Tools (`tools/`)
+### Bonus Tools (`tools/`, also available as `devtoolkit.py` subcommands)
 
-| Tool | File | Description |
-|------|------|-------------|
-| 🎭 **Emoji Lookup** | `tools/emoji.py` | Search and browse 80+ developer-friendly emojis |
-| 🔍 **Regex Tester** | `tools/regex_tester.py` | Test patterns with visual match highlighting |
-| 🔓 **JWT Decoder** | `tools/jwt_decoder.py` | Decode and inspect JWT tokens (header, payload, claims) |
-| ⏰ **Cron Parser** | `tools/cron_parser.py` | Explain cron expressions with next run preview |
-| 📄 **Markdown → HTML** | `tools/md_converter.py` | Convert Markdown to styled HTML documents |
-| 🌳 **Git Prettifier** | `tools/git_pretty.py` | Beautiful formatted git log views (6 styles) |
-| 🌐 **IP Lookup** | `tools/ip_lookup.py` | Analyze, classify, and geolocate IP addresses |
+| Tool | Command | File | Description |
+|------|---------|------|-------------|
+| 🎭 **Emoji Lookup** | `emoji` | `tools/emoji.py` | Search and browse 80+ developer-friendly emojis |
+| 🔍 **Regex Tester** | `regex` | `tools/regex_tester.py` | Test patterns with visual match highlighting |
+| 🔓 **JWT Decoder** | `jwt` | `tools/jwt_decoder.py` | Decode and inspect JWT tokens (header, payload, claims) |
+| ⏰ **Cron Parser** | `cron` | `tools/cron_parser.py` | Explain cron expressions with next run preview |
+| 📄 **Markdown → HTML** | `md` | `tools/md_converter.py` | Convert Markdown to styled HTML documents |
+| 🌳 **Git Prettifier** | `git-log` | `tools/git_pretty.py` | Beautiful formatted git log views (6 styles) |
+| 🌐 **IP Lookup** | `ip` | `tools/ip_lookup.py` | Analyze, classify, and geolocate IP addresses |
 
 ## 🚀 Quick Start
 

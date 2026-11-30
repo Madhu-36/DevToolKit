@@ -9,12 +9,25 @@ import sys
 import hashlib
 import base64
 import json
+import os
 import random
 import string
 import uuid
 import re
 from datetime import datetime, timezone
 from urllib.parse import quote, unquote, urlparse, parse_qs
+
+__version__ = "1.1.0"
+
+
+def _read_input_text(value: str, allow_file: bool = False) -> str:
+    """Read input from stdin when '-', an existing file if allowed, or literal text."""
+    if value == '-':
+        return sys.stdin.read()
+    if allow_file and os.path.isfile(value):
+        with open(value, 'r', encoding='utf-8') as f:
+            return f.read()
+    return value
 
 
 # ─── Color Converter ─────────────────────────────────────────────
@@ -184,7 +197,7 @@ def cmd_uuid(args):
 
 def cmd_hash(args):
     """Generate hash of input text."""
-    text = args.text
+    text = _read_input_text(args.text)
     algo = args.algorithm.lower()
 
     algorithms = {
@@ -209,12 +222,13 @@ def cmd_hash(args):
 
 def cmd_base64_tool(args):
     """Encode or decode Base64."""
+    text = _read_input_text(args.text)
     if args.action == 'encode':
-        result = base64.b64encode(args.text.encode()).decode()
+        result = base64.b64encode(text.encode()).decode()
         print(f"Encoded: {result}")
     elif args.action == 'decode':
         try:
-            result = base64.b64decode(args.text).decode()
+            result = base64.b64decode(text).decode()
             print(f"Decoded: {result}")
         except Exception as e:
             print(f"Error: Invalid Base64 input — {e}")
@@ -224,14 +238,7 @@ def cmd_base64_tool(args):
 
 def cmd_json(args):
     """Pretty-print and validate JSON."""
-    text = args.text
-
-    # Try to read from file
-    try:
-        with open(text, 'r') as f:
-            text = f.read()
-    except (FileNotFoundError, OSError):
-        pass
+    text = _read_input_text(args.text, allow_file=True)
 
     try:
         parsed = json.loads(text)
@@ -440,6 +447,27 @@ def cmd_ip(args):
         print(analyze_ip(args.address))
 
 
+def cmd_text(args):
+    """Convert text case, create slugs, or compute text statistics."""
+    from tools.text_tools import convert_case, text_stats
+    text = _read_input_text(args.text)
+    if args.style == 'stats':
+        print(text_stats(text))
+    else:
+        print(convert_case(text, style=args.style))
+
+
+def cmd_http(args):
+    """Look up, list, or search HTTP status codes."""
+    from tools.http_lookup import list_statuses, lookup_status, search_statuses
+    if args.query == 'list':
+        print(list_statuses(args.filter))
+    elif args.search:
+        print(search_statuses(args.query))
+    else:
+        print(lookup_status(args.query))
+
+
 # ─── Main CLI ─────────────────────────────────────────────────────
 
 def main():
@@ -462,8 +490,11 @@ Examples:
   python devtoolkit.py emoji rocket
   python devtoolkit.py regex "(\\d+)" "Order 42"
   python devtoolkit.py cron "*/5 * * * *"
+  python devtoolkit.py text "helloWorld example" --style snake
+  python devtoolkit.py http 429
         """
     )
+    parser.add_argument('--version', '-V', action='version', version=f'%(prog)s {__version__}')
 
     subparsers = parser.add_subparsers(dest='tool', help='Tool to use')
 
@@ -554,6 +585,21 @@ Examples:
     p_ip = subparsers.add_parser('ip', help='Analyze and geolocate an IP address')
     p_ip.add_argument('address', help='IPv4/IPv6 address or "me"')
 
+    # Text tools
+    p_text = subparsers.add_parser('text', help='Convert text case, slugs, or show stats')
+    p_text.add_argument('text', help='Input text (or "-" for stdin)')
+    p_text.add_argument(
+        '--style', '-s', default='all',
+        choices=['all', 'camel', 'pascal', 'snake', 'kebab', 'constant', 'title', 'slug', 'stats'],
+        help='Target conversion style or stats'
+    )
+
+    # HTTP status lookup
+    p_http = subparsers.add_parser('http', help='Look up or search HTTP status codes')
+    p_http.add_argument('query', nargs='?', default='list', help='Status code, search keyword, or "list"')
+    p_http.add_argument('--filter', '-f', default='', help='Filter status class when listing (e.g. 4xx)')
+    p_http.add_argument('--search', '-s', action='store_true', help='Search status descriptions')
+
     args = parser.parse_args()
 
     if not args.tool:
@@ -578,6 +624,8 @@ Examples:
         'md': cmd_markdown,
         'git-log': cmd_git_log,
         'ip': cmd_ip,
+        'text': cmd_text,
+        'http': cmd_http,
     }
 
     commands[args.tool](args)

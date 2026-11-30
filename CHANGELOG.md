@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.1.0] — 2026-11-30
+
+### ✨ Added
+- 🔤 **Text & Case Tools** (`tools/text_tools.py`, `devtoolkit text`) — `camel`, `pascal`, `snake`, `kebab`, `constant`, `title`, `slug`, and word/line/reading-time `stats`
+- 📡 **HTTP Status Lookup** (`tools/http_lookup.py`, `devtoolkit http`) — Offline lookup, class filtering (`4xx`), and keyword search
+- 📦 **PEP 621 Packaging** (`pyproject.toml`) — Installable CLI entry point (`pip install .`) and `--version` flag
+- 📥 **Stdin Piping** — Support `-` input across `json`, `hash`, `base64`, and `text`
+
+### 🔧 Changed
+- Updated CI workflow to install the package and verify the `devtoolkit` entry point across Python 3.10–3.14
+- Updated UTF-8 file handling in `cmd_json`
+
 ## [1.0.0] — 2026-11-30
 
 ### 🎉 Initial Release

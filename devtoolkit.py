@@ -82,18 +82,18 @@ def cmd_color(args):
 
 # ─── Password Generator ──────────────────────────────────────────
 
-def cmd_password(args):
-    """Generate a secure password."""
-    length = args.length
+def _build_password(length: int, use_special: bool, no_ambiguous: bool) -> tuple:
+    """Generate a single password and compute its strength meter."""
     chars = string.ascii_letters + string.digits
-    if args.special:
+    if use_special:
         chars += string.punctuation
-    if args.no_ambiguous:
+    if no_ambiguous:
         chars = chars.translate(str.maketrans('', '', 'Il1O0'))
+    if not chars:
+        raise ValueError("No characters available with current password options.")
 
     password = ''.join(random.SystemRandom().choice(chars) for _ in range(length))
 
-    # Strength meter
     strength = 0
     if length >= 8: strength += 1
     if length >= 12: strength += 1
@@ -103,10 +103,22 @@ def cmd_password(args):
 
     labels = ['Weak', 'Fair', 'Good', 'Strong', 'Very Strong']
     bar = '█' * (strength * 4) + '░' * ((5 - strength) * 4)
+    return password, bar, labels[min(strength, 4)]
 
-    print(f"Generated: {password}")
-    print(f"Strength:  {bar} {labels[min(strength, 4)]}")
-    print(f"Length:    {length} characters")
+
+def cmd_password(args):
+    """Generate one or more secure passwords."""
+    if args.length < 1 or args.count < 1:
+        print("Error: --length and --count must be positive integers.")
+        return
+
+    for i in range(args.count):
+        password, bar, label = _build_password(args.length, args.special, args.no_ambiguous)
+        print(f"Generated: {password}")
+        print(f"Strength:  {bar} {label}")
+        print(f"Length:    {args.length} characters")
+        if i < args.count - 1:
+            print()
 
 
 # ─── Timestamp Tool ───────────────────────────────────────────────
@@ -301,7 +313,7 @@ def cmd_url(args):
 
 def cmd_units(args):
     """Convert between developer units."""
-    value_match = re.match(r'^([\d.]+)\s*(px|rem|em|pt|vh|vw|%|bytes?|kb|mb|gb|tb)$',
+    value_match = re.match(r'^([\d.]+)\s*(px|rem|em|pt|bytes?|kb|mb|gb|tb)$',
                            args.value.lower())
     if not value_match:
         print("Error: Format should be like '16px', '1rem', '1024bytes'")
@@ -348,6 +360,86 @@ def cmd_units(args):
             print(f"  {v:>15.4f} {u.upper()}{marker}")
 
 
+# ─── Integrated Package Tools ─────────────────────────────────────
+
+def cmd_emoji(args):
+    """Look up, search, or list developer emojis."""
+    from tools.emoji import list_all, lookup, search
+    if args.query == 'list':
+        print(list_all())
+    elif args.search:
+        print(search(args.query))
+    else:
+        print(lookup(args.query))
+
+
+def cmd_regex(args):
+    """Test a regex pattern or show quick reference."""
+    from tools.regex_tester import explain_regex, test_regex
+    if args.pattern == 'help' and args.text is None:
+        print(explain_regex(""))
+        return
+    if args.text is None:
+        print("Error: Provide both <pattern> and <text>, or run 'devtoolkit regex help'.")
+        return
+    print(test_regex(args.pattern, args.text, args.flags))
+
+
+def cmd_jwt(args):
+    """Decode and inspect a JWT token."""
+    from tools.jwt_decoder import decode_jwt
+    print(decode_jwt(args.token))
+
+
+def cmd_cron(args):
+    """Explain a cron expression."""
+    from tools.cron_parser import parse_cron
+    print(parse_cron(args.expression))
+
+
+def cmd_markdown(args):
+    """Convert Markdown text or file to HTML."""
+    import os
+    from tools.md_converter import markdown_to_html, wrap_html
+
+    source = args.source
+    title = "Converted Document"
+    if os.path.isfile(source):
+        with open(source, 'r', encoding='utf-8') as f:
+            md_text = f.read()
+        title = source
+    else:
+        md_text = source
+
+    html_output = markdown_to_html(md_text)
+    if args.full:
+        html_output = wrap_html(html_output, title=title)
+
+    if args.output:
+        with open(args.output, 'w', encoding='utf-8') as f:
+            f.write(html_output)
+        print(f"✅ Written to {args.output}")
+    else:
+        print(html_output)
+
+
+def cmd_git_log(args):
+    """Display prettified git log."""
+    from tools.git_pretty import get_git_log
+    print(get_git_log(count=args.count, format_type=args.format))
+
+
+def cmd_ip(args):
+    """Analyze and geolocate an IP address."""
+    from tools.ip_lookup import analyze_ip, get_my_ip
+    if args.address == 'me':
+        my_ip = get_my_ip()
+        print(f"Your public IP: {my_ip}\n")
+        print(analyze_ip(my_ip))
+    else:
+        print(analyze_ip(args.address))
+
+
 # ─── Main CLI ─────────────────────────────────────────────────────
 
 def main():
@@ -358,7 +450,7 @@ def main():
         epilog="""
 Examples:
   python devtoolkit.py color "#ff5733"
-  python devtoolkit.py password --length 16 --special
+  python devtoolkit.py password --length 16 --special --count 3
   python devtoolkit.py timestamp now
   python devtoolkit.py uuid --count 5
   python devtoolkit.py hash sha256 "hello"
@@ -367,6 +459,9 @@ Examples:
   python devtoolkit.py lorem --words 100
   python devtoolkit.py url encode "hello world"
   python devtoolkit.py units 16px --to rem
+  python devtoolkit.py emoji rocket
+  python devtoolkit.py regex "(\\d+)" "Order 42"
+  python devtoolkit.py cron "*/5 * * * *"
         """
     )
 
@@ -423,6 +518,42 @@ Examples:
     p_units.add_argument('value', help='Value with unit (16px, 1rem, 1024bytes)')
     p_units.add_argument('--to', help='Target unit')
 
+    # Emoji
+    p_emoji = subparsers.add_parser('emoji', help='Look up or list developer emojis')
+    p_emoji.add_argument('query', nargs='?', default='list', help='Emoji name, query, or "list"')
+    p_emoji.add_argument('--search', '-s', action='store_true', help='Search matching emoji names')
+
+    # Regex
+    p_regex = subparsers.add_parser('regex', help='Test regex patterns against text')
+    p_regex.add_argument('pattern', help='Regex pattern or "help"')
+    p_regex.add_argument('text', nargs='?', help='Text to test against')
+    p_regex.add_argument('--flags', '-f', default='', help='Regex flags (i, m, s, x)')
+
+    # JWT
+    p_jwt = subparsers.add_parser('jwt', help='Decode and inspect a JWT token')
+    p_jwt.add_argument('token', help='JWT token string')
+
+    # Cron
+    p_cron = subparsers.add_parser('cron', help='Parse and explain cron expressions')
+    p_cron.add_argument('expression', help='Cron expression (e.g. "*/5 * * * *" or "@daily")')
+
+    # Markdown
+    p_md = subparsers.add_parser('md', help='Convert Markdown file or string to HTML')
+    p_md.add_argument('source', help='Markdown file path or raw Markdown text')
+    p_md.add_argument('--full', action='store_true', help='Wrap in a full styled HTML document')
+    p_md.add_argument('--output', '-o', help='Write HTML output to file')
+
+    # Git log
+    p_git = subparsers.add_parser('git-log', help='Prettify git commit history')
+    p_git.add_argument('--format', '-f', default='pretty',
+                       choices=['pretty', 'oneline', 'graph', 'stats', 'authors', 'timeline'],
+                       help='Output format style')
+    p_git.add_argument('--count', '-c', type=int, default=10, help='Number of commits')
+
+    # IP lookup
+    p_ip = subparsers.add_parser('ip', help='Analyze and geolocate an IP address')
+    p_ip.add_argument('address', help='IPv4/IPv6 address or "me"')
+
     args = parser.parse_args()
 
     if not args.tool:
@@ -440,6 +571,13 @@ Examples:
         'lorem': cmd_lorem,
         'url': cmd_url,
         'units': cmd_units,
+        'emoji': cmd_emoji,
+        'regex': cmd_regex,
+        'jwt': cmd_jwt,
+        'cron': cmd_cron,
+        'md': cmd_markdown,
+        'git-log': cmd_git_log,
+        'ip': cmd_ip,
     }
 
     commands[args.tool](args)

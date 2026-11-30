@@ -43,3 +43,7 @@ jobs:
         python devtoolkit.py lorem --words 20
         python devtoolkit.py url encode "hello world"
         python devtoolkit.py units 16px
+        python devtoolkit.py emoji rocket
+        python devtoolkit.py regex "\d+" "Order 42"
+        python devtoolkit.py cron "@daily"
+        python devtoolkit.py md "# Hello"

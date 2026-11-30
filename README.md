@@ -1,6 +1,6 @@
 # 🛠️ DevToolKit
 
-> A collection of **17+ handy developer utilities** — right from your terminal. No dependencies required.
+> A collection of **19 handy developer utilities** — right from your terminal. No dependencies required.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
@@ -35,6 +35,8 @@
 | 📄 **Markdown → HTML** | `md` | `tools/md_converter.py` | Convert Markdown to styled HTML documents |
 | 🌳 **Git Prettifier** | `git-log` | `tools/git_pretty.py` | Beautiful formatted git log views (6 styles) |
 | 🌐 **IP Lookup** | `ip` | `tools/ip_lookup.py` | Analyze, classify, and geolocate IP addresses |
+| 🔤 **Text & Case Tools** | `text` | `tools/text_tools.py` | Convert cases (camel/snake/kebab/slug) and text stats |
+| 📡 **HTTP Status Lookup** | `http` | `tools/http_lookup.py` | Offline HTTP status code reference and keyword search |
 
 ## 🚀 Quick Start
 
@@ -42,6 +44,9 @@
 # Clone the repo
 git clone https://github.com/Madhu-36/DevToolKit.git
 cd DevToolKit
+
+# Optional: install the `devtoolkit` CLI command locally
+pip install .
 ```
 
 **No dependencies needed!** Everything uses Python standard library.
@@ -158,6 +163,9 @@ python devtoolkit.py url encode "hello world & foo"    # URL encode
 python devtoolkit.py url parse "https://example.com/path?q=1"  # Parse URL
 python devtoolkit.py units 16px --to rem               # Convert CSS units
 python devtoolkit.py units 1024bytes                   # Convert byte units
+python devtoolkit.py text "helloWorld" --style snake   # Case conversion & slugs
+python devtoolkit.py http 429                          # HTTP status code lookup
+echo '{"a":1}' | python devtoolkit.py json -           # Pipe input via stdin
 ```
 
 ## 🧪 Running Tests

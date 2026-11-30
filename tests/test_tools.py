@@ -156,6 +156,55 @@ class TestIPLookup:
         assert ip_to_hex("192.168.1.1") == "0xc0a80101"
 
 
+class TestTextTools:
+    def test_tokenize_camel_and_snake(self):
+        from tools.text_tools import tokenize_words
+        assert tokenize_words("getUserID_v2") == ['get', 'user', 'id', 'v2']
+
+    def test_convert_case_styles(self):
+        from tools.text_tools import convert_case
+        assert convert_case("hello world", "camel") == "helloWorld"
+        assert convert_case("hello world", "pascal") == "HelloWorld"
+        assert convert_case("helloWorld", "snake") == "hello_world"
+        assert convert_case("helloWorld", "kebab") == "hello-world"
+        assert convert_case("helloWorld", "constant") == "HELLO_WORLD"
+
+    def test_slug_unicode(self):
+        from tools.text_tools import to_slug
+        assert to_slug("Café & DevToolKit v1.1!") == "cafe-devtoolkit-v1-1"
+
+    def test_text_stats(self):
+        from tools.text_tools import text_stats
+        stats = text_stats("hello world\nsecond line")
+        assert "Words:" in stats
+        assert "4" in stats
+        assert "Lines:" in stats
+
+
+class TestHTTPLookup:
+    def test_lookup_known(self):
+        from tools.http_lookup import lookup_status
+        res = lookup_status("418")
+        assert "I'm a Teapot" in res
+
+    def test_lookup_unknown_and_invalid(self):
+        from tools.http_lookup import lookup_status
+        assert "not in the built-in catalog" in lookup_status("599")
+        assert "Invalid HTTP status code" in lookup_status("abc")
+
+    def test_list_filter(self):
+        from tools.http_lookup import list_statuses
+        res = list_statuses("4xx")
+        assert "404" in res
+        assert "200" not in res
+
+    def test_search(self):
+        from tools.http_lookup import search_statuses
+        res = search_statuses("timeout")
+        assert "408" in res
+        assert "504" in res
+
+
 if __name__ == '__main__':
     import pytest
     pytest.main([__file__, '-v'])

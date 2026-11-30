@@ -10,10 +10,11 @@ sys.path.insert(0, ROOT_DIR)
 from devtoolkit import hex_to_rgb, rgb_to_hsl
 
 
-def _run_cli(*args):
+def _run_cli(*args, input_text=None):
     """Run devtoolkit.py with the given CLI arguments and return CompletedProcess."""
     return subprocess.run(
         [sys.executable, 'devtoolkit.py', *args],
+        input=input_text,
         capture_output=True,
         text=True,
         encoding='utf-8',
@@ -141,6 +142,25 @@ class TestIntegratedToolsCLI:
         result = _run_cli('jwt', token)
         assert result.returncode == 0
         assert 'HS256' in result.stdout
+
+    def test_text_cli(self):
+        result = _run_cli('text', 'helloWorld Example', '--style', 'snake')
+        assert result.returncode == 0
+        assert 'hello_world_example' in result.stdout
+
+    def test_http_cli(self):
+        result = _run_cli('http', '429')
+        assert result.returncode == 0
+        assert 'Too Many Requests' in result.stdout
+
+    def test_version_and_stdin(self):
+        ver = _run_cli('--version')
+        assert ver.returncode == 0
+        assert '1.1.0' in ver.stdout
+
+        piped = _run_cli('json', '-', input_text='{"ok": true}')
+        assert piped.returncode == 0
+        assert 'Valid JSON' in piped.stdout
 
 
 if __name__ == '__main__':

@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "devtoolkit-cli"
+version = "1.1.0"
+description = "A collection of handy developer utilities — right from your terminal."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [
+    { name = "Madhu-36" },
+]
+keywords = ["cli", "developer-tools", "utilities", "devtools", "terminal"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Operating System :: OS Independent",
+    "Topic :: Utilities",
+    "Topic :: Software Development",
+]
+
+[project.urls]
+Homepage = "https://github.com/Madhu-36/DevToolKit"
+Repository = "https://github.com/Madhu-36/DevToolKit"
+Issues = "https://github.com/Madhu-36/DevToolKit/issues"
+
+[project.scripts]
+devtoolkit = "devtoolkit:main"
+
+[tool.setuptools]
+py-modules = ["devtoolkit"]
+
+[tool.setuptools.packages.find]
+include = ["tools*"]

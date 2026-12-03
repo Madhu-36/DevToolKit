@@ -156,11 +156,29 @@ class TestIntegratedToolsCLI:
     def test_version_and_stdin(self):
         ver = _run_cli('--version')
         assert ver.returncode == 0
-        assert '1.1.0' in ver.stdout
+        assert '1.2.0' in ver.stdout
 
         piped = _run_cli('json', '-', input_text='{"ok": true}')
         assert piped.returncode == 0
         assert 'Valid JSON' in piped.stdout
+
+    def test_env_cli(self, tmp_path):
+        env_file = tmp_path / '.env'
+        env_file.write_text('APP_NAME=DevToolKit\n', encoding='utf-8')
+        result = _run_cli('env', 'check', str(env_file))
+        assert result.returncode == 0
+        assert 'No issues found' in result.stdout
+
+    def test_diff_cli(self):
+        result = _run_cli('diff', '{"a": 1}', '{"a": 2}', '--json')
+        assert result.returncode == 0
+        assert '$.a: 1 -> 2' in result.stdout
+
+    def test_interactive_cli(self):
+        result = _run_cli('interactive', input_text='http 418\nexit\n')
+        assert result.returncode == 0
+        assert "I'm a Teapot" in result.stdout
+        assert 'Bye!' in result.stdout
 
 
 if __name__ == '__main__':

@@ -5,7 +5,7 @@ with open("README.md", "r", encoding="utf-8") as f:
 
 setup(
     name="devtoolkit-cli",
-    version="1.1.0",
+    version="1.2.0",
     description="A collection of handy developer utilities — right from your terminal.",
     long_description=long_description,
     long_description_content_type="text/markdown",

@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.2.0] — 2026-12-03
+
+### ✨ Added
+- ⚙️ **Dotenv Tools** (`tools/env_tool.py`, `devtoolkit env`) — `check`, `diff`, and `template` commands for `.env` files
+- 🔀 **Unified & JSON Diff** (`tools/diff_tool.py`, `devtoolkit diff`) — Compare files/strings or structural `--json` diffs
+- 💬 **Interactive Shell Mode** (`devtoolkit interactive` / `shell`) — Persistent REPL prompt via `shlex`
+
+### 🔧 Changed
+- Extracted `build_parser()` in `devtoolkit.py` so CLI and interactive REPL share one command table
+- Expanded test suite to 62 tests covering `env`, `diff`, and `interactive`
+
 ## [1.1.0] — 2026-11-30
 
 ### ✨ Added

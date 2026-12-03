@@ -50,3 +50,5 @@ jobs:
         python devtoolkit.py regex "\d+" "Order 42"
         python devtoolkit.py cron "@daily"
         python devtoolkit.py md "# Hello"
+        devtoolkit diff '{"a": 1}' '{"a": 2}' --json
+        printf "http 418\nexit\n" | devtoolkit interactive

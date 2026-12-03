@@ -205,6 +205,64 @@ class TestHTTPLookup:
         assert "504" in res
 
 
+class TestEnvTool:
+    def test_parse_valid_and_warnings(self):
+        from tools.env_tool import parse_env_lines
+        entries, warnings = parse_env_lines([
+            "# comment",
+            "API_KEY=secret123",
+            "API_KEY=override",
+            "EMPTY_VAR=",
+            "BAD_LINE",
+            'UNCLOSED="abc',
+        ])
+        assert entries["API_KEY"] == "override"
+        assert len(warnings) == 4
+
+    def test_check_diff_and_template(self, tmp_path):
+        from tools.env_tool import check_env, diff_env, generate_template
+        example = tmp_path / ".env.example"
+        actual = tmp_path / ".env"
+        example.write_text("HOST=localhost\nPORT=8080\nSECRET=\n", encoding="utf-8")
+        actual.write_text("HOST=127.0.0.1\nDEBUG=true\n", encoding="utf-8")
+
+        assert "No issues found" in check_env(str(actual))
+        diff_out = diff_env(str(example), str(actual))
+        assert "PORT" in diff_out
+        assert "SECRET" in diff_out
+        assert "DEBUG" in diff_out
+
+        tmpl = generate_template(str(actual))
+        assert "HOST=" in tmpl
+        assert "127.0.0.1" not in tmpl
+
+
+class TestDiffTool:
+    def test_unified_diff_and_equal(self, tmp_path):
+        from tools.diff_tool import unified_text_diff
+        f1 = tmp_path / "a.txt"
+        f2 = tmp_path / "b.txt"
+        f1.write_text("alpha\nbeta\n", encoding="utf-8")
+        f2.write_text("alpha\ngamma\n", encoding="utf-8")
+
+        out = unified_text_diff(str(f1), str(f2))
+        assert "+1 added, -1 removed" in out
+        assert "-beta" in out
+        assert "+gamma" in out
+        assert "No differences found" in unified_text_diff(str(f1), str(f1))
+
+    def test_semantic_json_diff(self):
+        from tools.diff_tool import semantic_json_diff
+        out = semantic_json_diff(
+            '{"a": 1, "b": {"x": true}, "old": 5}',
+            '{"a": 2, "b": {"x": true}, "new": "hi"}',
+        )
+        assert "~ $.a: 1 -> 2" in out
+        assert "- $.old: 5" in out
+        assert '+ $.new: "hi"' in out
+        assert "equivalent" in semantic_json_diff('{"b": 2, "a": 1}', '{"a": 1, "b": 2}')
+
+
 if __name__ == '__main__':
     import pytest
     pytest.main([__file__, '-v'])

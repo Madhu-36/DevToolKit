@@ -11,13 +11,14 @@ import base64
 import json
 import os
 import random
+import shlex
 import string
 import uuid
 import re
 from datetime import datetime, timezone
 from urllib.parse import quote, unquote, urlparse, parse_qs
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 
 
 def _read_input_text(value: str, allow_file: bool = False) -> str:
@@ -468,9 +469,75 @@ def cmd_http(args):
         print(lookup_status(args.query))
 
 
+def cmd_env(args):
+    """Validate, diff, or template .env files."""
+    from tools.env_tool import check_env, diff_env, generate_template
+    if args.action == 'check':
+        print(check_env(args.target))
+    elif args.action == 'template':
+        print(generate_template(args.target))
+    elif args.action == 'diff':
+        if not args.other:
+            print("Error: 'env diff' requires two file paths: env diff <example> <env>")
+            return
+        print(diff_env(args.target, args.other, show_values=args.show_values))
+
+
+def cmd_diff(args):
+    """Compare two files/strings using unified or semantic JSON diff."""
+    from tools.diff_tool import semantic_json_diff, unified_text_diff
+    if args.json:
+        print(semantic_json_diff(args.left, args.right))
+    else:
+        print(unified_text_diff(args.left, args.right, context=args.context))
+
+
+def run_interactive_shell(parser: argparse.ArgumentParser, commands: dict) -> None:
+    """Run an interactive REPL accepting DevToolKit subcommands until quit/EOF."""
+    print(f"🛠️  DevToolKit v{__version__} Interactive Shell")
+    print("Type any command (e.g., 'color #ff5733', 'http 418', 'help', or 'exit').")
+
+    while True:
+        try:
+            raw = input("devtoolkit> ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print("\nBye!")
+            break
+
+        if not raw:
+            continue
+        if raw.lower() in ('exit', 'quit', 'q'):
+            print("Bye!")
+            break
+        if raw.lower() in ('help', '?'):
+            parser.print_help()
+            continue
+
+        try:
+            tokens = shlex.split(raw)
+        except ValueError as e:
+            print(f"Parse error: {e}")
+            continue
+
+        if tokens and tokens[0] in ('interactive', 'shell'):
+            print("Already inside interactive shell.")
+            continue
+
+        try:
+            parsed = parser.parse_args(tokens)
+            if parsed.tool and parsed.tool in commands:
+                commands[parsed.tool](parsed)
+            else:
+                parser.print_help()
+        except SystemExit:
+            # argparse raises SystemExit on invalid flags or --help inside REPL
+            continue
+
+
 # ─── Main CLI ─────────────────────────────────────────────────────
 
-def main():
+def build_parser() -> tuple[argparse.ArgumentParser, dict]:
+    """Construct the DevToolKit argument parser and command dispatch table."""
     parser = argparse.ArgumentParser(
         prog='devtoolkit',
         description='🛠️  DevToolKit — Handy developer utilities',
@@ -492,6 +559,9 @@ Examples:
   python devtoolkit.py cron "*/5 * * * *"
   python devtoolkit.py text "helloWorld example" --style snake
   python devtoolkit.py http 429
+  python devtoolkit.py env check .env
+  python devtoolkit.py diff '{"a":1}' '{"a":2}' --json
+  python devtoolkit.py interactive
         """
     )
     parser.add_argument('--version', '-V', action='version', version=f'%(prog)s {__version__}')
@@ -600,11 +670,22 @@ Examples:
     p_http.add_argument('--filter', '-f', default='', help='Filter status class when listing (e.g. 4xx)')
     p_http.add_argument('--search', '-s', action='store_true', help='Search status descriptions')
 
-    args = parser.parse_args()
+    # Env tools
+    p_env = subparsers.add_parser('env', help='Check, diff, or template .env files')
+    p_env.add_argument('action', choices=['check', 'diff', 'template'], help='Env action')
+    p_env.add_argument('target', help='Target .env or .env.example file')
+    p_env.add_argument('other', nargs='?', help='Second .env file for diff')
+    p_env.add_argument('--show-values', action='store_true', help='Show example values in diff')
 
-    if not args.tool:
-        parser.print_help()
-        return
+    # Diff tools
+    p_diff = subparsers.add_parser('diff', help='Compare two files or strings')
+    p_diff.add_argument('left', help='Left file path or inline string')
+    p_diff.add_argument('right', help='Right file path or inline string')
+    p_diff.add_argument('--json', action='store_true', help='Compare structurally as JSON')
+    p_diff.add_argument('--context', '-c', type=int, default=3, help='Context lines for unified diff')
+
+    # Interactive mode
+    subparsers.add_parser('interactive', aliases=['shell'], help='Launch interactive DevToolKit shell')
 
     commands = {
         'color': cmd_color,
@@ -626,7 +707,23 @@ Examples:
         'ip': cmd_ip,
         'text': cmd_text,
         'http': cmd_http,
+        'env': cmd_env,
+        'diff': cmd_diff,
     }
+    return parser, commands
+
+
+def main():
+    parser, commands = build_parser()
+    args = parser.parse_args()
+
+    if not args.tool:
+        parser.print_help()
+        return
+
+    if args.tool in ('interactive', 'shell'):
+        run_interactive_shell(parser, commands)
+        return
 
     commands[args.tool](args)
 

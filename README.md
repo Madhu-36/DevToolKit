@@ -1,6 +1,6 @@
 # 🛠️ DevToolKit
 
-> A collection of **19 handy developer utilities** — right from your terminal. No dependencies required.
+> A collection of **21 handy developer utilities** — right from your terminal. No dependencies required.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
@@ -37,6 +37,9 @@
 | 🌐 **IP Lookup** | `ip` | `tools/ip_lookup.py` | Analyze, classify, and geolocate IP addresses |
 | 🔤 **Text & Case Tools** | `text` | `tools/text_tools.py` | Convert cases (camel/snake/kebab/slug) and text stats |
 | 📡 **HTTP Status Lookup** | `http` | `tools/http_lookup.py` | Offline HTTP status code reference and keyword search |
+| ⚙️ **Dotenv Tools** | `env` | `tools/env_tool.py` | Validate, diff, and template `.env` files |
+| 🔀 **Unified & JSON Diff** | `diff` | `tools/diff_tool.py` | Compare files/strings or structural JSON diffs |
+| 💬 **Interactive Shell** | `interactive` | `devtoolkit.py` | Run commands in a persistent REPL prompt |
 
 ## 🚀 Quick Start
 
@@ -165,6 +168,9 @@ python devtoolkit.py units 16px --to rem               # Convert CSS units
 python devtoolkit.py units 1024bytes                   # Convert byte units
 python devtoolkit.py text "helloWorld" --style snake   # Case conversion & slugs
 python devtoolkit.py http 429                          # HTTP status code lookup
+python devtoolkit.py env check .env                    # Validate .env syntax & duplicates
+python devtoolkit.py diff '{"a":1}' '{"a":2}' --json   # Structural JSON diff
+python devtoolkit.py interactive                       # Launch interactive REPL
 echo '{"a":1}' | python devtoolkit.py json -           # Pipe input via stdin
 ```
 
@@ -191,11 +197,12 @@ This project is licensed under the MIT License — see [LICENSE](LICENSE) for de
 
 ## 🗺️ Roadmap
 
-- [ ] Interactive TUI mode
+- [x] Interactive shell mode (`devtoolkit interactive`)
+- [x] Local `pip install .` support (`pyproject.toml`)
 - [ ] Plugin system for custom tools
 - [ ] Config file support
 - [ ] Shell autocompletion
-- [ ] pip install support (`pip install devtoolkit-cli`)
+- [ ] PyPI release (`pip install devtoolkit-cli`)
 
 ## ⭐ Show Your Support
 
